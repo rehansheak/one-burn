@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One Burn: a heart stuck in a loop</title>
+<meta name="description" content="A wave of electricity is chasing its own tail around this heart. You get one burn to stop it. Where do you put it?">
+<meta property="og:title" content="One Burn">
+<meta property="og:description" content="This heart is stuck in a loop. You get one burn to stop it.">
+<meta property="og:image" content="one-burn.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23fbeee8'/><path d='M2 19h8l2-3 2 3h2l3-13 4 19 2-6h5' fill='none' stroke='%231d1a18' stroke-width='2'/></svg>">
+<style>
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-sans-condensed-latin-400-normal.woff2)format("woff2");font-display:swap}
+@font-face{font-family:Plex;font-weight:600;src:url(fonts/ibm-plex-sans-condensed-latin-600-normal.woff2)format("woff2");font-display:swap}
+@font-face{font-family:Plex;font-weight:700;src:url(fonts/ibm-plex-sans-condensed-latin-700-normal.woff2)format("woff2");font-display:swap}
+*{box-sizing:border-box}
+:root{--mm:6px;--ink:#1d1a18;--paper:#fcf0ea;--thin:#f6d3c8;--thick:#e9a696;--burn:#b4481c}
+/* chart paper: thin lines every millimetre, thick ones every five */
+body{margin:0;color:var(--ink);font:18px/1.42 Plex,"Arial Narrow",Arial,sans-serif;background-color:var(--paper);
+ background-image:linear-gradient(var(--thick) 1px,#0000 1px),linear-gradient(90deg,var(--thick) 1px,#0000 1px),linear-gradient(var(--thin) 1px,#0000 1px),linear-gradient(90deg,var(--thin) 1px,#0000 1px);
+ background-size:calc(var(--mm)*5) calc(var(--mm)*5),calc(var(--mm)*5) calc(var(--mm)*5),var(--mm) var(--mm),var(--mm) var(--mm)}
+main{max-width:1240px;margin:0 auto;padding:calc(var(--mm)*4) calc(var(--mm)*5) 0}
+h1,h2,p{margin:0}
+/* white patches are where the words sit, so nothing is read through the grid */
+.slip{background:var(--paper);box-shadow:0 0 0 calc(var(--mm)*1) var(--paper)}
+.top{display:grid;grid-template-columns:auto 1fr;gap:0 calc(var(--mm)*8);align-items:end}
+h1{font-size:clamp(54px,7vw,96px);line-height:.86;font-weight:700;letter-spacing:-.035em}
+#ask{max-width:34em;font-size:clamp(18px,1.75vw,23px);min-height:2.84em}
+nav{display:flex;flex-wrap:wrap;gap:0;margin:calc(var(--mm)*4) 0 0 -14px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;padding:8px 14px}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+nav button[aria-current=true]{background:var(--ink);color:var(--paper)}
+nav .done::after{content:" ✓"}
+.sheet{position:relative;margin:calc(var(--mm)*1) calc(var(--mm)*-3) 0}
+canvas{display:block;width:100%}
+#heart{aspect-ratio:202/141;width:min(100%,max(440px,(100svh - 325px)*1.433));margin:0 auto;touch-action:none;cursor:crosshair}
+#heart.spent{cursor:default}
+.strip{position:relative;margin:0 calc(50% - 50vw);height:104px;overflow:clip;overflow-clip-margin:20px}
+#trace{height:100%}
+#rate{position:absolute;right:max(20px,calc(50vw - 590px));top:-10px;text-align:right;line-height:1;font-size:16px}
+#rate b{display:block;font-size:46px;letter-spacing:-.03em}
+.say{display:grid;grid-template-columns:1fr auto;gap:16px 40px;align-items:start;margin:calc(var(--mm)*4) auto;min-height:118px}
+#said{font-size:clamp(20px,2.1vw,28px);line-height:1.28;max-width:32em}
+#said small{display:block;font-size:18px;line-height:1.42;margin-top:8px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts button{border:2px solid var(--ink);padding:9px 18px;font-weight:600}
+.acts button.main{background:var(--ink);color:var(--paper)}
+.acts button:disabled{opacity:.35;cursor:default}
+article{max-width:1240px;margin:calc(var(--mm)*10) auto 0;padding:0 calc(var(--mm)*5) calc(var(--mm)*14)}
+article>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:calc(var(--mm)*6) calc(var(--mm)*8)}
+h2{font-size:34px;line-height:1.05;letter-spacing:-.02em;margin-bottom:10px}
+article p+p{margin-top:.7em}
+@media(max-width:760px){#heart{width:100%}:root{--mm:5px}main{padding-top:15px}.top{grid-template-columns:1fr;gap:12px}#ask{min-height:4.3em}.say{grid-template-columns:1fr;min-height:0}.strip{height:92px}#rate b{font-size:36px}#rate{top:-22px;font-size:14px}nav button{padding:8px 11px}}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+  <h1 class="slip">One Burn</h1>
+  <p id="ask" class="slip"></p>
+</div>
+<nav id="picks" class="slip" aria-label="Pick a heart"></nav>
+<div class="sheet"><canvas id="heart" aria-label="A sheet of heart muscle with an electrical wave travelling through it. Drag to burn a line."></canvas></div>
+<div class="strip"><canvas id="trace" aria-hidden="true"></canvas><div id="rate" class="slip"><b>0</b>beats a minute</div></div>
+<div class="say">
+  <p id="said" class="slip" role="status" aria-live="polite"></p>
+  <div class="acts"><button id="again">Start over</button><button id="count">Count the turns</button><button id="best">Show the shortest</button><button id="next" class="main" hidden>Next heart</button></div>
+</div>
+</main>
+<article>
+<div>
+<section class="slip"><h2>Why it loops</h2>
+<p>Normally a beat starts in one place, crosses the heart once and dies out at the far side, because muscle that just fired won’t fire again right away.</p>
+<p>A hole gives it a way around. By the time the wave gets back to where it started, that muscle is ready again. So it keeps going, a few hundred times a minute.</p></section>
+<section class="slip"><h2>Why one line can stop it</h2>
+<p>Count each lap around a hole as +1 one way and −1 the other. The numbers on a sheet always add up to zero, counting the outside edge.</p>
+<p>A burn turns two dead patches into one, and their numbers add. When every patch left is at zero, there’s nothing to go around. That’s the whole puzzle.</p></section>
+<section class="slip"><h2>Doctors really do this</h2>
+<p>It’s called catheter ablation. In 2024, <a href="https://doi.org/10.1161/CIRCEP.124.013102">a team in Belgium</a> used the same counting rule on 131 real cases of a racing upper heart, and it explained every one of them.</p>
+<p>This page is a toy. It’s flat, it’s slowed down, and it leaves out most of what makes a heart hard. <a href="https://github.com/sheakrehan02-pixel/one-burn">See what’s missing</a>.</p></section>
+</div>
+</article>
+<script type="module" src="page.js"></script>
+</body>
+</html>
