@@ -28,11 +28,11 @@ The page never checks your burn against this rule. It runs the wave and sees wha
 
 ## How it works
 
-- **The muscle** (`docs/heart.js`) is a grid of about 17,500 living squares. Each one is ready, firing or resting. A ready square fires when 7 of the 28 squares near it are firing. That's the whole model.
+- **The muscle** (`docs/heart.js`) is a grid of about 17,000 living squares. Each one is ready, firing or resting. A ready square fires when 7 of the 28 squares near it are firing. That's the whole model.
 - **The shortest burn** is Dijkstra's algorithm. Living muscle costs its length, and dead tissue costs nothing to cross.
 - **New hearts** (`docs/levels.js`) are random, but each one gets tested before you see it: the loop has to last on its own, and the shortest burn has to stop it.
 
-`npm test` runs 13 checks. No libraries.
+`npm test` runs 14 checks. No libraries.
 
 ## What it leaves out
 
