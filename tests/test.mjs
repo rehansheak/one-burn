@@ -68,3 +68,7 @@ test('shortest() finds the real shortest path in a case you can check by hand', 
   const h = Heart.from(box); assert.ok(Math.abs(shortest(h, 0, 1).mm - 24 * .5) < 1); assert.ok(Math.abs(shortest(h, 0, 'edge').mm - 17 * .5) < 1);
 });
 test('invented hearts always have an answer', () => { for (let s = 1; s <= 12; s++) assert.match(invent(s).name, /^Heart \d+$/); });
+test('every heart fits inside the part of the sheet that gets drawn', () => {
+  const all = [...HEARTS, ...Array.from({ length: 25 }, (_, i) => invent(i + 1))];
+  for (const level of all) for (const [x, y] of level.outline) assert.ok(x > 9.5 && x < 210.5 && y > 5.5 && y < 145.5, `${level.name} ${x.toFixed(1)}, ${y.toFixed(1)}`);
+});
